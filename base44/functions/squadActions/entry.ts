@@ -985,7 +985,7 @@ Deno.serve(async (req) => {
                 const isoYear = tmp.getUTCFullYear();
                 const yearStart = new Date(Date.UTC(isoYear, 0, 1));
                 const isoWeek = Math.ceil(((tmp - yearStart) / 86400000 + 1) / 7);
-                const seasonNum = Math.floor((isoWeek - 1) / 4) + 1;
+                const seasonNum = Math.min(13, Math.floor((isoWeek - 1) / 4) + 1);
                 return `${isoYear}-S${seasonNum}` !== '2026-S5';
             })();
             if (!isS6) {
