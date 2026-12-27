@@ -147,8 +147,9 @@ export default function Upgrades({ isCarousel }) {
                 // Use canonical ISO 8601 calc (mirrors lib/periodIds.js + Leaderboard).
                 // Old hand-rolled formula produced the wrong week on Sundays.
                 const { isoWeek, year } = getCurrentPeriodIds();
-                const seasonNum = Math.floor((isoWeek - 1) / 4) + 1;
-                const lastWeekOfSeason = seasonNum * 4;
+                const seasonNum = Math.min(13, Math.floor((isoWeek - 1) / 4) + 1);
+                // A 53-week year (2026): S13 runs W49-W53, five weeks (Rob, 21 Oct).
+                const lastWeekOfSeason = seasonNum === 13 && [Date.UTC(year, 0, 1), Date.UTC(year, 11, 31)].some(d => new Date(d).getUTCDay() === 4) ? 53 : seasonNum * 4;
 
                 const jan1 = new Date(Date.UTC(year, 0, 1));
                 const jan1Day = jan1.getUTCDay() || 7;
