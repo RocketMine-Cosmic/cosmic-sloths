@@ -118,8 +118,9 @@ export default function Leaderboard() {
             } else if (view === 'seasonal') {
                 // Count down to Sunday 23:59 UTC of the last week of the current season
                 const { isoWeek, year } = getCurrentPeriodIds();
-                const seasonNum = Math.floor((isoWeek - 1) / 4) + 1;
-                const lastWeekOfSeason = seasonNum * 4; // last ISO week in this season
+                const seasonNum = Math.min(13, Math.floor((isoWeek - 1) / 4) + 1);
+                // A 53-week year (2026): S13 runs W49-W53, five weeks (Rob, 21 Oct).
+                const lastWeekOfSeason = seasonNum === 13 && [Date.UTC(year, 0, 1), Date.UTC(year, 11, 31)].some(d => new Date(d).getUTCDay() === 4) ? 53 : seasonNum * 4; // last ISO week in this season
 
                 // ISO 8601: week 1 is the week containing Jan 4 (or the first Thursday).
                 // Find Monday of ISO week 1 — must match Champions countdown exactly.
