@@ -495,7 +495,7 @@ export const SaveManager = {
         const isoYear = tmp.getUTCFullYear();
         const yearStart = new Date(Date.UTC(isoYear, 0, 1));
         const isoWeek = Math.ceil(((tmp - yearStart) / 86400000 + 1) / 7);
-        return { week_id: `${isoYear}-W${String(isoWeek).padStart(2, '0')}`, season_id: `${isoYear}-S${Math.floor((isoWeek - 1) / 4) + 1}` };
+        return { week_id: `${isoYear}-W${String(isoWeek).padStart(2, '0')}`, season_id: `${isoYear}-S${Math.min(13, Math.floor((isoWeek - 1) / 4) + 1)}` };
     })();
 
     const defaultChars = ['neobyte'];
