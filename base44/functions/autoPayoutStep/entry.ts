@@ -53,7 +53,7 @@ function weekBefore(weekId: string, n: number) {
 }
 function seasonOfWeek(weekId: string) {
     const { y, w } = weekParts(weekId);
-    return `${y}-S${Math.floor((w - 1) / 4) + 1}`;
+    return `${y}-S${Math.min(13, Math.floor((w - 1) / 4) + 1)}`;
 }
 function yearHas53Weeks(y: number) {
     return currentWeekId(new Date(Date.UTC(y, 11, 28))).endsWith('-W53');
