@@ -68,7 +68,7 @@ Deno.serve(async (req) => {
                 allScores = allScores.filter(s => s.week_id === week_id);
             } else if (period === 'seasonal') {
                 const { isoYear, isoWeek } = computeIsoWeek();
-                const seasonNum = Math.floor((isoWeek - 1) / 4) + 1;
+                const seasonNum = Math.min(13, Math.floor((isoWeek - 1) / 4) + 1);
                 const season_id = `${isoYear}-S${seasonNum}`;
                 allScores = allScores.filter(s => s.season_id === season_id);
             }
