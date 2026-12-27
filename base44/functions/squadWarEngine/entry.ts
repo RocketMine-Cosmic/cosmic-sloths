@@ -70,8 +70,11 @@ function getPreviousWeekId(currentWeekId) {
     const year = parseInt(m[1], 10);
     const week = parseInt(m[2], 10);
     if (week > 1) return `${year}-W${String(week - 1).padStart(2, '0')}`;
-    // Roll over to last week of previous year (approx — week 52)
-    return `${year - 1}-W52`;
+    // Week 1: the week before is the last ISO week of the year before (52 or 53). 28 Dec is always in it.
+    const dec28 = new Date(Date.UTC(year - 1, 11, 28));
+    dec28.setUTCDate(dec28.getUTCDate() + 4 - (dec28.getUTCDay() || 7));
+    const lastWeek = Math.ceil(((dec28.getTime() - Date.UTC(year - 1, 0, 1)) / 86400000 + 1) / 7);
+    return `${year - 1}-W${lastWeek}`;
 }
 
 async function grantToPlayerSave(base44, walletAddress, gold, fragments) {
