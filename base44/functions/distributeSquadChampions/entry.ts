@@ -50,7 +50,7 @@ function getCurrentPeriodIds() {
     const yearStart = new Date(Date.UTC(isoYear, 0, 1));
     const isoWeek = Math.ceil(((tmp - yearStart) / 86400000 + 1) / 7);
     const week_id = `${isoYear}-W${String(isoWeek).padStart(2, '0')}`;
-    const seasonNum = Math.floor((isoWeek - 1) / 4) + 1;
+    const seasonNum = Math.min(13, Math.floor((isoWeek - 1) / 4) + 1);
     const season_id = `${isoYear}-S${seasonNum}`;
     return { week_id, season_id, isoWeek, year: isoYear };
 }
@@ -74,7 +74,9 @@ function getWeekIdsForSeason(seasonId) {
     const sNum = parseInt(m[2], 10);
     const startWeek = (sNum - 1) * 4 + 1;
     const weeks = [];
-    for (let i = 0; i < 4; i++) {
+    // A 53-week year (2026): S13 runs W49-W53, five weeks (Rob, 21 Oct).
+    const weekCount = sNum === 13 && [Date.UTC(year, 0, 1), Date.UTC(year, 11, 31)].some(d => new Date(d).getUTCDay() === 4) ? 5 : 4;
+    for (let i = 0; i < weekCount; i++) {
         const wk = startWeek + i;
         if (wk > 53) break; // safety
         weeks.push(`${year}-W${String(wk).padStart(2, '0')}`);
@@ -278,7 +280,8 @@ Deno.serve(async (req) => {
         // ISO week is the FIRST week of a new season — i.e. (currentIsoWeek - 1) % 4 === 0.
         if (!explicitPeriod) {
             const { isoWeek } = getCurrentPeriodIds();
-            const isFirstWeekOfSeason = ((isoWeek - 1) % 4) === 0;
+            // W53 is S13's fifth week, not the first week of a new season.
+            const isFirstWeekOfSeason = isoWeek !== 53 && ((isoWeek - 1) % 4) === 0;
             if (!isFirstWeekOfSeason) {
                 return Response.json({
                     success: true,
