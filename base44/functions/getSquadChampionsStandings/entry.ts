@@ -18,7 +18,7 @@ function getCurrentSeasonId() {
     const isoYear = tmp.getUTCFullYear();
     const yearStart = new Date(Date.UTC(isoYear, 0, 1));
     const isoWeek = Math.ceil(((tmp - yearStart) / 86400000 + 1) / 7);
-    const seasonNum = Math.floor((isoWeek - 1) / 4) + 1;
+    const seasonNum = Math.min(13, Math.floor((isoWeek - 1) / 4) + 1);
     return `${isoYear}-S${seasonNum}`;
 }
 
@@ -29,7 +29,9 @@ function getWeekIdsForSeason(seasonId) {
     const sNum = parseInt(m[2], 10);
     const startWeek = (sNum - 1) * 4 + 1;
     const weeks = [];
-    for (let i = 0; i < 4; i++) {
+    // A 53-week year (2026): S13 runs W49-W53, five weeks (Rob, 21 Oct).
+    const weekCount = sNum === 13 && [Date.UTC(year, 0, 1), Date.UTC(year, 11, 31)].some(d => new Date(d).getUTCDay() === 4) ? 5 : 4;
+    for (let i = 0; i < weekCount; i++) {
         const wk = startWeek + i;
         if (wk > 53) break;
         weeks.push(`${year}-W${String(wk).padStart(2, '0')}`);
@@ -43,7 +45,8 @@ function getSeasonEndIso(seasonId) {
     if (!m) return null;
     const year = parseInt(m[1], 10);
     const sNum = parseInt(m[2], 10);
-    const lastWeek = sNum * 4;
+    // A 53-week year (2026): S13 runs W49-W53, five weeks (Rob, 21 Oct).
+    const lastWeek = sNum === 13 && [Date.UTC(year, 0, 1), Date.UTC(year, 11, 31)].some(d => new Date(d).getUTCDay() === 4) ? 53 : sNum * 4;
     // ISO week N: find its Monday by anchoring to Jan 1 then adding (N-1)*7 days from week 1's Monday.
     const jan1 = new Date(Date.UTC(year, 0, 1));
     const jan1Day = jan1.getUTCDay() || 7; // 1..7 (Mon..Sun)
