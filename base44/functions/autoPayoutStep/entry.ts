@@ -185,8 +185,6 @@ Deno.serve(async (req) => {
         let notDue: { status: string, reason: string } | null = null;
         if (cw === 52 && yearHas53Weeks(cy)) {
             notDue = { status: 'skipped', reason: `week 52 of a 53-week year: ${period} runs on into week 53 (Rob, 21 Oct: W53 joins S13), so it is paid the following Monday` };
-        } else if (cw === 53) {
-            notDue = { status: 'stopped', reason: `week 53 closed: the season that includes it must be paid as a 5-week season, which is not built yet (K-C1) — pay it by hand` };
         } else if (!seasonEnd) {
             notDue = { status: 'skipped', reason: `${closedWeek} is not the last week of a season` };
         }
@@ -253,6 +251,21 @@ Deno.serve(async (req) => {
         const pools = await db.entities.TokenPool.filter({ period_id: period, period_type: poolType });
         if (!pools || pools.length === 0) return await finish('skipped', { reason: `no ${poolType} pool for ${period} (nobody spent)` });
         if (pools.length > 1) return await finish('stopped', { reason: `${pools.length} ${poolType} pool rows for ${period} — merge them by hand first` });
+
+        // ---- Squad wars must be settled before the squad prize is worked out ----
+        // The ranking only counts resolved wars. The 00:05 pairing job settles them, but it can fail
+        // (Mon 21 Dec 2026), which would leave the season's last week out of the ranking. It is safe to
+        // repeat, so a live run calls it once more; if wars are still open, nothing is paid.
+        if (step === 'champions') {
+            const openWars = async () => (await db.entities.SquadWar.filter({ is_resolved: false }, '-created_date', 500) || [])
+                .filter((w: any) => w.week_id < thisWeek && seasonOfWeek(w.week_id) === period);
+            let open = await openWars();
+            if (open.length && !dry) {
+                await invoke(base44, 'scheduledSquadWarPairing', {});
+                open = await openWars();
+            }
+            if (open.length) return await finish('stopped', { reason: `${open.length} squad wars from ${period} are not settled yet — run the "Squad Wars Weekly Pairing" job, then pay the squad prize by hand` });
+        }
 
         // ---- What is owed ----
         const pv: any = await previewFor(base44, step, period);
