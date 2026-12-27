@@ -22,7 +22,7 @@ export function seasonIdFromWeekId(weekId) {
     const [year, weekPart] = weekId.split('-W');
     const week = Number(weekPart);
     if (!Number.isFinite(week)) return '';
-    const seasonNum = Math.floor((week - 1) / 4) + 1;
+    const seasonNum = Math.min(13, Math.floor((week - 1) / 4) + 1);
     return `${year}-S${seasonNum}`;
 }
 
