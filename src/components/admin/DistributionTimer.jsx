@@ -24,8 +24,9 @@ export default function DistributionTimer() {
             const isoYear = tmp.getUTCFullYear();
             const yearStart = new Date(Date.UTC(isoYear, 0, 1));
             const isoWeek = Math.ceil(((tmp - yearStart) / 86400000 + 1) / 7);
-            const seasonNum = Math.floor((isoWeek - 1) / 4) + 1;
-            const lastWeekOfSeason = seasonNum * 4; // e.g. season 5 → week 20
+            const seasonNum = Math.min(13, Math.floor((isoWeek - 1) / 4) + 1);
+            // A 53-week year (2026): S13 runs W49-W53, five weeks (Rob, 21 Oct).
+                const lastWeekOfSeason = seasonNum === 13 && [Date.UTC(isoYear, 0, 1), Date.UTC(isoYear, 11, 31)].some(d => new Date(d).getUTCDay() === 4) ? 53 : seasonNum * 4; // e.g. season 5 → week 20
             const weeksUntilSeasonEnd = lastWeekOfSeason - isoWeek;
 
             const seasonalNext = new Date(weeklyNext);
