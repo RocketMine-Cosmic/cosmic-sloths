@@ -27,7 +27,7 @@ export function getCurrentPeriodIds(date) {
     const isoWeek = Math.ceil(((tmp - yearStart) / 86400000 + 1) / 7);
 
     const week_id = `${isoYear}-W${String(isoWeek).padStart(2, '0')}`;
-    const seasonNum = Math.floor((isoWeek - 1) / 4) + 1;
+    const seasonNum = Math.min(13, Math.floor((isoWeek - 1) / 4) + 1);
     const season_id = `${isoYear}-S${seasonNum}`;
     return { week_id, season_id, isoWeek, year: isoYear };
 }
