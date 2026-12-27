@@ -64,7 +64,7 @@ Deno.serve(async (req) => {
     // ---- T-002, bug 2: season steps on an ordinary Monday must skip, and never lock the season ----
     const ordinaryWeek = body.ordinaryWeek || '2026-W45';      // S12's 1st week: closes Sun 8 Nov
     const seasonEndWeek = body.seasonEndWeek || '2026-W44';    // S11's last week
-    const seasonOf = (w: string) => { const [y, n] = w.split('-W').map(Number); return `${y}-S${Math.floor((n - 1) / 4) + 1}`; };
+    const seasonOf = (w: string) => { const [y, n] = w.split('-W').map(Number); return `${y}-S${Math.min(13, Math.floor((n - 1) / 4) + 1)}`; };
     for (const step of ['seasonal', 'champions']) {
         const r = await run({ step, period: ordinaryWeek });
         const lock = (await db.entities.PayoutRun.filter({ run_key: `${seasonOf(ordinaryWeek)}:${step}` }))?.[0];
