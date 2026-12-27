@@ -17,7 +17,7 @@ function getPeriodSeason(period_id, period_type) {
     if (period_type === 'seasonal') return period_id;
     const m = String(period_id || '').match(/^(\d{4})-W(\d{1,2})$/);
     if (!m) return null;
-    const seasonNum = Math.floor((Number(m[2]) - 1) / 4) + 1;
+    const seasonNum = Math.min(13, Math.floor((Number(m[2]) - 1) / 4) + 1);
     return m[1] + '-S' + seasonNum;
 }
 function isNewPoolPeriod(period_id, period_type) {
@@ -85,7 +85,7 @@ Deno.serve(async (req) => {
             const yearStart = new Date(Date.UTC(isoYear, 0, 1));
             const isoWeek = Math.ceil(((tmp - yearStart) / 86400000 + 1) / 7);
             const week_id = `${isoYear}-W${String(isoWeek).padStart(2, '0')}`;
-            const seasonNum = Math.floor((isoWeek - 1) / 4) + 1;
+            const seasonNum = Math.min(13, Math.floor((isoWeek - 1) / 4) + 1);
             const season_id = `${isoYear}-S${seasonNum}`;
             return { week_id, season_id };
         };
