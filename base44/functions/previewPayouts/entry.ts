@@ -15,7 +15,7 @@ function getPeriodSeason(period_id, period_type) {
     if (period_type === 'seasonal') return period_id;
     const m = String(period_id || '').match(/^(\d{4})-W(\d{1,2})$/);
     if (!m) return null;
-    const seasonNum = Math.floor((Number(m[2]) - 1) / 4) + 1;
+    const seasonNum = Math.min(13, Math.floor((Number(m[2]) - 1) / 4) + 1);
     return m[1] + '-S' + seasonNum;
 }
 function isNewPoolPeriod(period_id, period_type) {
