@@ -27,7 +27,7 @@ function isNewPoolPeriod(period_id) {
     const m = String(period_id || '').match(/^(\d{4})-W(\d{1,2})$/);
     if (!m) return false;
     const year = Number(m[1]);
-    const seasonNum = Math.floor((Number(m[2]) - 1) / 4) + 1;
+    const seasonNum = Math.min(13, Math.floor((Number(m[2]) - 1) / 4) + 1);
     if (year > 2026) return true;
     if (year < 2026) return false;
     return seasonNum >= 7;
